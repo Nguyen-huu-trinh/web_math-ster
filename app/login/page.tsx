@@ -124,7 +124,7 @@ export default function LoginPage() {
                   htmlFor="identifier"
                   className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500"
                 >
-                  EMAIL HỌC SINH
+                  EMAIL MÃ HỌC SINH
                 </label>
                 <div className="relative flex items-center">
                   <span className="pointer-events-none absolute left-3.5 text-slate-400">
@@ -136,7 +136,7 @@ export default function LoginPage() {
                     required
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
-                    placeholder="you@mathster.edu.vn"
+                    placeholder="Ma_So@mathster.edu.vn"
                     className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3.5 text-xs sm:text-sm font-semibold text-slate-800 placeholder:font-normal placeholder:text-slate-400 shadow-2xs transition-all focus:border-amber-400 focus:outline-hidden focus:ring-3 focus:ring-amber-400/20"
                   />
                 </div>

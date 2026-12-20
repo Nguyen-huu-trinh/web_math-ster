@@ -7,11 +7,10 @@ import {
     Presentation,
     Pencil,
     Trash2,
-    Loader2,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { toast } from "sonner";
+import { openStudyLink } from "@/lib/study-link";
 
 interface Props {
     content: any;
@@ -59,131 +58,10 @@ export function LessonContentCard({
         }
     }
 
-    async function handleOpen() {
-        /*
-         * Giáo viên không bị kiểm tra quyền.
-         */
-        if (role === "TEACHER") {
-            openResource();
-            return;
-        }
-
-        /*
-         * =====================================================
-         * RESOURCE KHÔNG LIÊN QUAN ĐẾN EXAM
-         * =====================================================
-         *
-         * exam_id = null
-         * → mở bình thường.
-         */
-        if (!content.exam_id) {
-            openResource();
-            return;
-        }
-
-        try {
-            /*
-             * =================================================
-             * KIỂM TRA QUYỀN XEM RESOURCE
-             * =================================================
-             */
-            const response = await fetch(
-                `/api/student/lesson-contents/${content.id}/access`,
-                {
-                    method: "GET",
-                    credentials: "include",
-                }
-            );
-
-            const result =
-                await response.json();
-
-            /*
-             * API lỗi
-             */
-            if (!response.ok) {
-                toast.error(
-                    "Không thể kiểm tra quyền truy cập",
-                    {
-                        description:
-                            result.message ??
-                            "Vui lòng thử lại.",
-                    }
-                );
-
-                return;
-            }
-
-            /*
-             * =================================================
-             * CHƯA ĐƯỢC PHÉP
-             * =================================================
-             */
-            if (!result.allowed) {
-                toast.warning(
-                    "Chưa thể xem đáp án",
-                    {
-                        description:
-                            result.message ??
-                            "Cần làm đề kiểm tra đạt trước khi xem đáp án.",
-                    }
-                );
-
-                return;
-            }
-
-            /*
-             * =================================================
-             * ĐƯỢC PHÉP
-             * =================================================
-             */
-            openResource();
-
-        } catch (error) {
-            console.error(
-                "CHECK RESOURCE ACCESS ERROR:",
-                error
-            );
-
-            toast.error(
-                "Có lỗi xảy ra",
-                {
-                    description:
-                        "Không thể kiểm tra quyền xem tài liệu.",
-                }
-            );
-        }
-    }
-
-    function openResource() {
-        /*
-         * =====================================================
-         * LẤY URL RESOURCE
-         * =====================================================
-         *
-         * Tùy cấu trúc dữ liệu hiện tại của bạn,
-         * URL nằm trong file_links.url.
-         */
-        const url =
-            content.file_links?.url ??
-            content.url;
-
-        if (!url) {
-            toast.error(
-                "Không tìm thấy tài liệu",
-                {
-                    description:
-                        "Resource này chưa có đường dẫn.",
-                }
-            );
-
-            return;
-        }
-
-        window.open(
-            url,
-            "_blank",
-            "noopener,noreferrer"
+    function handleOpen() {
+        return openStudyLink(
+            content.file_links?.url ?? content.url,
+            role !== "TEACHER" && content.exam_id ? content.id : undefined
         );
     }
 

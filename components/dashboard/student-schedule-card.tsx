@@ -7,6 +7,7 @@ import {
   Video,
 } from "lucide-react";
 import { useStudentSchedule } from "@/hooks/use-student-schedule";
+import { openStudyLink } from "@/lib/study-link";
 import { useAuth } from "@/providers/auth-provider";
 
 type WeekType = "current" | "next";
@@ -274,15 +275,14 @@ export function StudentScheduleCard() {
                 <div className="flex items-center justify-end shrink-0 sm:pl-2">
                   {isToday ? (
                     profile?.link_zoom ? (
-                      <a
-                        href={profile.link_zoom}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-2xl bg-[#ea580c] hover:bg-[#d94e08] px-5 py-2.5 text-xs font-black text-white shadow-md shadow-orange-500/20 transition-all active:scale-95"
+                      <button
+                        type="button"
+                        onClick={() => openStudyLink(profile.link_zoom)}
+                        className="cursor-pointer inline-flex items-center gap-2 rounded-2xl bg-[#ea580c] hover:bg-[#d94e08] px-5 py-2.5 text-xs font-black text-white shadow-md shadow-orange-500/20 transition-all active:scale-95"
                       >
                         <Video className="size-4 stroke-[2.5]" />
                         <span>Vào lớp học</span>
-                      </a>
+                      </button>
                     ) : (
                       <span className="inline-flex items-center rounded-xl bg-amber-100 px-3.5 py-1.5 text-xs font-bold text-amber-800">
                         Hôm nay

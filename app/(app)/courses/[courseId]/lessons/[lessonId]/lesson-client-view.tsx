@@ -4,6 +4,7 @@ import { ResourceDialog } from "@/components/lesson-resources/resource-dialog";
 import { LessonSidebar } from "@/components/lessons/lesson-sidebar";
 import { DeleteResourceDialog } from "@/components/lesson-resources/delete-resource-dialog";
 import { useEffect, useState, useRef, useMemo, useCallback } from "react";
+import { checkLessonAccess, openStudyLink } from "@/lib/study-link";
 import Link from 'next/link';
 import videoStyles from './video-fullscreen.module.css';
 import { notFound } from 'next/navigation';
@@ -89,7 +90,6 @@ export default function LessonClientView({
   const orientationLockedRef = useRef(false);
 
   const videoContainerRef = useRef<HTMLDivElement>(null);
-  const resourceAccessCache = useRef<Record<string, boolean>>({});
 
   // 1. Tối ưu tính toán danh sách bài học với useMemo để tránh chạy lại khi re-render
   const { allLessons, lessonIndex, lesson, nextLesson, resources } = useMemo(() => {
@@ -147,49 +147,7 @@ export default function LessonClientView({
     if (role !== "STUDENT") return true;
     if (!resource.exam_id) return true;
 
-    const cached = resourceAccessCache.current[resource.id];
-    if (cached !== undefined) {
-      if (!cached && showToast) {
-        toast.warning("Chưa thể xem video chữa bài", {
-          description: "Cần hoàn thành bài kiểm tra trước khi xem đáp án.",
-        });
-      }
-      return cached;
-    }
-
-    try {
-      const response = await fetch(
-        `/api/students/lesson-contents/${resource.id}/access`,
-        { method: "GET", credentials: "include" }
-      );
-      const result = await response.json();
-      if (!response.ok) {
-        if (showToast) {
-          toast.error("Không thể kiểm tra quyền truy cập", {
-            description: result.message ?? "Vui lòng thử lại.",
-          });
-        }
-        return false;
-      }
-      const allowed = result.allowed === true;
-      resourceAccessCache.current[resource.id] = allowed;
-
-      if (!allowed && showToast) {
-        toast.warning("Chưa thể xem video chữa bài", {
-          description:
-            result.message ?? "Cần làm đề kiểm tra đạt trước khi xem video này.",
-        });
-      }
-      return allowed;
-    } catch (error) {
-      console.error("[RESOURCE ACCESS ERROR]", error);
-      if (showToast) {
-        toast.error("Có lỗi xảy ra", {
-          description: "Không thể kiểm tra quyền xem tài liệu.",
-        });
-      }
-      return false;
-    }
+    return checkLessonAccess(resource.id, showToast);
   }, [role]);
 
   // Kiểm tra quyền khi load video đầu tiên (không hiện toast)
@@ -348,27 +306,15 @@ export default function LessonClientView({
     }
   }
 
-  async function openResource(resource: any) {
-    if (role !== "STUDENT") {
-      window.open(resource.file_links?.url, "_blank", "noopener,noreferrer");
-      return;
-    }
-
-    if (!resource.exam_id) {
-      window.open(resource.file_links?.url, "_blank", "noopener,noreferrer");
-      await completeLesson();
-      return;
-    }
-
-    const allowed = await checkResourceAccess(resource, true);
-    if (!allowed) return;
-
-    window.open(
-      `/student-exams/open/${resource.exam_id}`,
-      "_blank",
-      "noopener,noreferrer"
+  function openResource(resource: any) {
+    if (!role) return;
+    const student = role === "STUDENT";
+    const requiresAccess = student && resource.exam_id;
+    return openStudyLink(
+      requiresAccess ? `/student-exams/open/${resource.exam_id}` : resource.file_links?.url,
+      requiresAccess ? resource.id : undefined,
+      student ? completeLesson : undefined
     );
-    await completeLesson();
   }
 
   if (!course) {
@@ -437,7 +383,7 @@ export default function LessonClientView({
                   {lockedExamId && (
                     <Button
                       className="mt-2 gap-2 bg-amber-500 text-black hover:bg-amber-400 font-medium"
-                      onClick={() => window.open(`/student-exams/open/${lockedExamId}`, "_blank")}
+                      onClick={() => openStudyLink(`/student-exams/open/${lockedExamId}`)}
                     >
                       Làm bài kiểm tra ngay
                       <ExternalLink className="size-4" />
@@ -566,6 +512,7 @@ export default function LessonClientView({
                       <Button
                         variant="ghost"
                         className={`h-8 shrink-0 rounded-lg px-2.5 text-xs font-bold ${resource.type === "EXAM" ? "bg-emerald-500 text-slate-950 hover:bg-emerald-400 hover:text-slate-950" : "border border-slate-700 bg-slate-800 text-sky-300 hover:bg-slate-700 hover:text-sky-200"}`}
+                        disabled={!role}
                         onClick={() => openResource(resource)}
                       >
                         {resource.type === "EXAM" ? "Làm bài" : "Mở file"}

@@ -2,6 +2,7 @@
 import { DashboardAnnouncementCard } from "@/components/dashboard/dashboard-announcement-card";
 import { useOnlineCount } from "@/providers/presence-provider";
 import { useAnnouncement } from "@/hooks/use-announcement";
+import { openStudyLink } from "@/lib/study-link";
 import { useAuth } from '@/providers/auth-provider';
 import Image from "next/image";
 import { useStudentDashboard } from '@/hooks/use-dashboard';
@@ -199,17 +200,16 @@ export default function StudentDashboard() {
 
 <div className="flex flex-wrap items-center gap-2 sm:justify-end">
   {profile?.link_zoom && (
-    <a
-      href={profile.link_zoom}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="inline-flex items-center gap-2 rounded-full border border-[#DCE8FC] bg-[#F1F6FE] py-1 pl-1 pr-3 text-xs font-bold text-[#1D5BD8] transition-all hover:bg-[#E5EFFF] active:scale-95"
+    <button
+      type="button"
+      onClick={() => openStudyLink(profile.link_zoom)}
+      className="cursor-pointer inline-flex items-center gap-2 rounded-full border border-[#DCE8FC] bg-[#F1F6FE] py-1 pl-1 pr-3 text-xs font-bold text-[#1D5BD8] transition-all hover:bg-[#E5EFFF] active:scale-95"
     >
       <span className="flex size-6 shrink-0 items-center justify-center rounded-[8px] bg-[#2563EB] text-white">
         <Video className="size-3.5 stroke-[2.4]" />
       </span>
       <span>Vào Zoom</span>
-    </a>
+    </button>
   )}
 
   <button

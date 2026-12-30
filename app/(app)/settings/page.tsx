@@ -1,10 +1,9 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { Sun, Moon, Monitor, Languages, Bell, ShieldCheck, LogOut, Check } from 'lucide-react'
+import { useState } from 'react'
+import { Languages, Bell, ShieldCheck, LogOut } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuth } from '@/providers/auth-provider'
-import { useTheme } from '@/providers/theme-provider'
 import { PageHeader } from '@/components/layout/page-header'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
@@ -18,22 +17,10 @@ import {
   SelectContent,
   SelectItem,
 } from '@/components/ui/select'
-import { cn } from '@/lib/utils'
-
-type ThemePref = 'light' | 'dark' | 'system'
-
-const THEME_OPTIONS: { value: ThemePref; label: string; icon: typeof Sun }[] = [
-  { value: 'light', label: 'Sáng', icon: Sun },
-  { value: 'dark', label: 'Tối', icon: Moon },
-  { value: 'system', label: 'Hệ thống', icon: Monitor },
-]
 
 export default function SettingsPage() {
-  const { setTheme, theme } = useTheme()
   const { logout } = useAuth()
 
-  // Mặc định ưu tiên theme đã lưu, nếu chưa có thì chọn 'light'
-  const [pref, setPref] = useState<ThemePref>(theme || 'light')
   const [notifications, setNotifications] = useState({
     lessons: true,
     exams: true,
@@ -41,69 +28,11 @@ export default function SettingsPage() {
     weekly: true,
   })
 
-  // Đảm bảo nếu theme đang rỗng hoặc chưa set thì set sang 'light'
-  useEffect(() => {
-    if (!theme) {
-      setTheme('light')
-      setPref('light')
-    } else {
-      setPref(theme as ThemePref)
-    }
-  }, [theme, setTheme])
-
-  function selectTheme(value: ThemePref) {
-    setPref(value)
-    if (value === 'system') {
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-      setTheme(prefersDark ? 'dark' : 'light')
-    } else {
-      setTheme(value)
-    }
-    toast.success(`Đã đổi giao diện: ${value === 'light' ? 'Sáng' : value === 'dark' ? 'Tối' : 'Hệ thống'}`)
-  }
-
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title="Cài đặt" description="Tùy chỉnh trải nghiệm của bạn và quản lý tài khoản của bạn." />
 
       <div className="flex max-w-3xl flex-col gap-6">
-        {/* Appearance */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Giao diện</CardTitle>
-            <CardDescription>Chọn sáng tối thôi.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-3 gap-3">
-              {THEME_OPTIONS.map((opt) => {
-                const active = pref === opt.value
-                const Icon = opt.icon
-                return (
-                  <button
-                    type="button"
-                    key={opt.value}
-                    onClick={() => selectTheme(opt.value)}
-                    className={cn(
-                      'relative flex flex-col items-center gap-2 rounded-xl border p-4 transition-all',
-                      active
-                        ? 'border-primary bg-primary/5 ring-1 ring-primary'
-                        : 'hover:bg-muted/50',
-                    )}
-                  >
-                    {active ? (
-                      <span className="absolute right-2 top-2 flex size-4 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                        <Check className="size-3" />
-                      </span>
-                    ) : null}
-                    <Icon className="size-5" />
-                    <span className="text-sm font-medium">{opt.label}</span>
-                  </button>
-                )
-              })}
-            </div>
-          </CardContent>
-        </Card>
-
         {/* Language */}
         <Card>
           <CardHeader>

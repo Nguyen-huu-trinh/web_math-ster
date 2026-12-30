@@ -5,8 +5,6 @@ import Link from 'next/link'
 
 import {
   Menu,
-  Sun,
-  Moon,
   Bell,
   Search,
   LogOut,
@@ -15,13 +13,10 @@ import {
 } from 'lucide-react'
 
 import { useAuth } from '@/providers/auth-provider'
-import { useTheme } from '@/providers/theme-provider'
 
 import { NOTIFICATIONS } from '@/lib/mock-data'
 
 import { SidebarNav } from './sidebar-nav'
-
-import { Button } from '@/components/ui/button'
 
 import {
   Sheet,
@@ -85,11 +80,6 @@ export function Topbar({
     logout,
   } = useAuth()
 
-  const {
-    theme,
-    toggleTheme,
-  } = useTheme()
-
   const [mobileOpen, setMobileOpen] =
     useState(false)
 
@@ -149,16 +139,6 @@ export function Topbar({
           </InputGroup>
 
         </div>
-
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={toggleTheme}
-        >
-          {theme === 'dark'
-            ? <Sun />
-            : <Moon />}
-        </Button>
 
         {/* <Popover>
 

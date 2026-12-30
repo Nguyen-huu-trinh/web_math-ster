@@ -1,6 +1,5 @@
 "use client";
 
-import { ThemeProvider } from "./theme-provider";
 import { AuthProvider } from "./auth-provider";
 import { QueryProvider } from "./query-provider";
 import { PresenceProvider } from "./presence-provider";
@@ -14,20 +13,18 @@ export function Providers({
   children: React.ReactNode;
 }) {
   return (
-    <ThemeProvider>
-      <QueryProvider>
-        <AuthProvider>
-          <PresenceProvider>
-            <TooltipProvider delay={200}>
-              {children}
-              <Toaster
-                position="top-right"
-                richColors
-              />
-            </TooltipProvider>
-          </PresenceProvider>
-        </AuthProvider>
-      </QueryProvider>
-    </ThemeProvider>
+    <QueryProvider>
+      <AuthProvider>
+        <PresenceProvider>
+          <TooltipProvider delay={200}>
+            {children}
+            <Toaster
+              position="top-right"
+              richColors
+            />
+          </TooltipProvider>
+        </PresenceProvider>
+      </AuthProvider>
+    </QueryProvider>
   );
 }
